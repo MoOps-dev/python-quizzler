@@ -1,3 +1,4 @@
 THEME_COLOUR = "#375362"
-API= "https://opentdb.com/api.php"
+API_QUESTIONS = "https://opentdb.com/api.php"
 CATEGORY_API = "https://opentdb.com/api_category.php"
+CATEGORY_COUNT = "https://opentdb.com/api_count.php"
