@@ -1,3 +1,4 @@
+import random
 from tkinter import *
 from constants import THEME_COLOUR
 from quizz_class import Quizz
@@ -14,6 +15,7 @@ class MainScreen(Tk):
         self.quizz_window = None
         self.count_box = None
         self.spin_var = None
+        self.btn_list = []
         self.quizz_brain = Quizz(ui=self)
         self.quizz_brain.get_categories()
 
@@ -145,3 +147,24 @@ class MainScreen(Tk):
         self.canvas.itemconfig(self.diff_text, text=f"Difficulty: {kwargs.get("difficulty").title()}")
         self.canvas.itemconfig(self.question_text, text=kwargs.get("question"))
         self.canvas.itemconfig(self.cat_text, text=f"Category: ({kwargs.get("category")})")
+
+        if kwargs.get('type') == "multiple":
+            self.render_multiple(kwargs.get('answers'))
+
+    def render_multiple(self, answers):
+        random.shuffle(answers)
+        sticky = {
+            0: "w",
+            1: "e",
+            2: "w",
+            3: "e",
+        }
+
+        for n in range(len(answers)):
+            btn = Button(self.quizz_window, text=answers[n], width=27, anchor="center")
+            if n < 2:
+                btn.grid(row=3, column=n, columnspan=2, pady=20, sticky=sticky[n])
+            else:
+                btn.grid(row=4, column=n-2, columnspan=2, sticky=sticky[n])
+
+            self.btn_list.append(btn)

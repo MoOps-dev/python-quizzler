@@ -1,4 +1,4 @@
-from api_actions import get_request
+from api_helper import get_request
 from constants import CATEGORY_API, API_QUESTIONS, CATEGORY_COUNT
 from tkinter import messagebox
 import html
@@ -76,4 +76,4 @@ class Quizz:
         question = self.question_list[0]
         answers = [n for n in html.unescape(question['incorrect_answers'])]
         answers.append(html.unescape(question['correct_answer']))
-        self.ui.render_question(type=question['type'], difficulty=question['difficulty'], category=question['category'], question=html.unescape(question['question']), answers=answers)
+        self.ui.render_question(type=question['type'], difficulty=question['difficulty'], category=html.unescape(question['category']), question=html.unescape(question['question']), answers=answers)
