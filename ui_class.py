@@ -1,6 +1,9 @@
 import random
 from tkinter import *
-from constants import THEME_COLOUR
+
+from click import command
+
+from constants import THEME_COLOUR, STICKY
 from quizz_class import Quizz
 
 
@@ -8,6 +11,7 @@ class MainScreen(Tk):
     def __init__(self):
         super().__init__()
 
+        self.score_label = None
         self.cat_text = None
         self.diff_text = None
         self.question_text = None
@@ -114,8 +118,8 @@ class MainScreen(Tk):
             self.destroy_child("")
 
     def render_score(self):
-        score_label = Label(self.quizz_window, text=f"Current Score: {self.quizz_brain.score}", background=THEME_COLOUR, highlightthickness=0, fg="white", anchor="center", font=("Arial", 10, "bold"))
-        score_label.grid(row=0, column= 1, columnspan=3, pady=10, sticky="e")
+        self.score_label = Label(self.quizz_window, text=f"Current Score: {self.quizz_brain.score}", background=THEME_COLOUR, highlightthickness=0, fg="white", anchor="center", font=("Arial", 10, "bold"))
+        self.score_label.grid(row=0, column= 1, columnspan=3, pady=10, sticky="e")
 
     def render_canvas(self):
         self.canvas = Canvas(self.quizz_window, width=400, height=200)
@@ -134,8 +138,8 @@ class MainScreen(Tk):
             self.quizz_window.geometry(f"440x400+{x + 400}+{y - 0}")
 
     def destroy_child(self, event):
-        if self.quizz_window:
-            self.quizz_window = None
+        if self.quizz_window and not isinstance(event.widget, Button):
+             self.quizz_window = None
 
     def set_question_count(self, count):
         if count != 0:
@@ -144,27 +148,40 @@ class MainScreen(Tk):
             self.available_q.config(text="")
 
     def render_question(self, **kwargs):
+        self.score_label.config(text=f"Current Score: {kwargs.get('score')}/{kwargs.get('q_count')}")
+
         self.canvas.itemconfig(self.diff_text, text=f"Difficulty: {kwargs.get("difficulty").title()}")
         self.canvas.itemconfig(self.question_text, text=kwargs.get("question"))
         self.canvas.itemconfig(self.cat_text, text=f"Category: ({kwargs.get("category")})")
 
-        if kwargs.get('type') == "multiple":
-            self.render_multiple(kwargs.get('answers'))
+        self.render_multiple(kwargs.get('answers'))
 
     def render_multiple(self, answers):
         random.shuffle(answers)
-        sticky = {
-            0: "w",
-            1: "e",
-            2: "w",
-            3: "e",
-        }
+        self.btn_list = []
 
-        for n in range(len(answers)):
-            btn = Button(self.quizz_window, text=answers[n], width=27, anchor="center")
-            if n < 2:
-                btn.grid(row=3, column=n, columnspan=2, pady=20, sticky=sticky[n])
-            else:
-                btn.grid(row=4, column=n-2, columnspan=2, sticky=sticky[n])
+        if self.quizz_window:
+            for n in range(len(answers)):
+                btn = Button(self.quizz_window, text=answers[n], width=27, anchor="center", command=lambda index=n: self.quizz_brain.validate_answer(answers[index]))
+                if n < 2:
+                    btn.grid(row=3, column=n, columnspan=2, pady=20, sticky=STICKY[n])
+                else:
+                    btn.grid(row=4, column=n-2, columnspan=2, sticky=STICKY[n])
 
-            self.btn_list.append(btn)
+                self.btn_list.append(btn)
+
+    def correct(self, score, q_count):
+        self.score_label.config(text=f"Current Score: {score}/{q_count}")
+        self.canvas.config(bg="lightGreen")
+        self.canvas.after(300, self.next_question)
+
+    def wrong(self, score, q_count):
+        self.score_label.config(text=f"Current Score: {score}/{q_count}")
+        self.canvas.config(bg="orangeRed")
+        self.canvas.after(300, self.next_question)
+
+    def next_question(self):
+        for btn in self.btn_list:
+            btn.destroy()
+        self.canvas.config(bg="White")
+        self.quizz_brain.render_questions()
