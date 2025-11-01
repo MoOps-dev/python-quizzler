@@ -2,6 +2,7 @@ import requests
 from tkinter import messagebox
 
 def get_request(api, parameters):
+    """Makes a GET request and returns the response"""
     try:
         response = requests.get(api, params=parameters)
         response.raise_for_status()
